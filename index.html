@@ -429,7 +429,6 @@ dialog[open]{animation:up .22s ease-out}
         <div class="pg"><span id="mfPgLbl">Já pago</span><b id="mfPg">R$ 0,00</b></div>
         <div class="ft" id="mfFtBox"><span id="mfFtLbl">Falta pagar</span><b id="mfFt">R$ 0,00</b></div>
       </div>
-      <div class="chips" id="mesChips" role="group" aria-label="Filtrar por responsável"></div>
       <div class="list" id="mesList"></div>
     </div>
   </details>
@@ -437,13 +436,12 @@ dialog[open]{animation:up .22s ease-out}
   </div>
 
   <div id="vCal" role="tabpanel" aria-labelledby="tabCal" hidden>
-    <div class="chips" id="calChips" role="group" aria-label="Filtrar por responsável"></div>
     <div class="calbox">
       <div class="cal-sum"><span id="calMesTxt"></span><span id="calMesTot"></span></div>
       <div class="cal-wk" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
       <div class="cal" id="calGrid"></div>
       <div class="cal-leg">
-        <span class="who w-lanne">Lanne</span><span class="who w-victor">Victor</span><span class="who w-geral">Geral</span><span class="who sal">Salário</span>
+        <span class="who w-geral">Conta</span><span class="who sal">Salário</span>
       </div>
     </div>
     <section style="margin-top:18px">
@@ -455,7 +453,6 @@ dialog[open]{animation:up .22s ease-out}
   <div id="vDiv" role="tabpanel" aria-labelledby="tabDiv" hidden>
   <section aria-labelledby="hTodas" style="margin-top:0">
     <div class="sec-h"><h2 id="hTodas">Todas as dívidas</h2><small id="totalRest"></small></div>
-    <div class="chips" id="divChips" role="group" aria-label="Filtrar por responsável"></div>
     <div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
     <div class="list" id="debtList"></div>
   </section>
@@ -547,13 +544,6 @@ dialog[open]{animation:up .22s ease-out}
     <h2 id="dDebtTitle">Nova dívida</h2>
     <p class="sub">Preencha os dados da conta. Dá para editar depois.</p>
     <div class="field"><label for="iNome">Nome da dívida</label><input id="iNome" maxlength="60" placeholder="Ex.: Cartão Nubank, Geladeira, Conta de luz" autocomplete="off"></div>
-    <div class="field"><span class="lab">De quem é a conta</span>
-      <div class="seg" id="segResp" style="grid-template-columns:repeat(3,1fr)">
-        <button type="button" data-v="Lanne" class="w-lanne" aria-pressed="false">Lanne</button>
-        <button type="button" data-v="Victor" class="w-victor" aria-pressed="false">Victor</button>
-        <button type="button" data-v="Geral" class="w-geral" aria-pressed="true">Geral</button>
-      </div>
-    </div>
     <div class="field"><label for="iTipo">Tipo</label>
       <select id="iTipo"></select>
     </div>
@@ -646,9 +636,8 @@ dialog[open]{animation:up .22s ease-out}
   const RESP = ["Lanne","Victor","Geral"];
   const respOf = d => RESP.includes(d.resp) ? d.resp : "Geral";
   const whoTag = d => { const r=respOf(d); return `<span class="who w-${r.toLowerCase()}">${r}</span>`; };
-  let quem = "Todos";
-  try { const q=localStorage.getItem("mc-quem"); if (q && (q==="Todos"||RESP.includes(q))) quem=q; } catch(_){}
-  const daQuem = d => quem==="Todos" || respOf(d)===quem;
+  const quem = "Todos";
+  const daQuem = () => true;
   function quemChips(lista, valorDe){
     // lista: itens com .d ; valorDe: função que dá o valor de cada item
     const tot = {Todos:0, Lanne:0, Victor:0, Geral:0};
@@ -815,7 +804,6 @@ dialog[open]{animation:up .22s ease-out}
       mr.className = atr ? "bad" : (items.length && pg===items.length) ? "ok" : ""; }
     const ml = $("mesList");
     const mItems = items.filter(x=>daQuem(x.d));
-    $("mesChips").innerHTML = items.length ? quemChips(items, x=>x.v) : "";
     { const pg = mItems.filter(x=>x.paid).reduce((s,x)=>s+x.v,0), ft = mItems.filter(x=>!x.paid).reduce((s,x)=>s+x.v,0), de = quem==="Todos" ? "" : " · "+quem;
       $("mesFalta").hidden = !mItems.length;
       $("mfPgLbl").textContent = "Já pago"+de; $("mfPg").textContent = fmt(pg);
@@ -833,7 +821,6 @@ dialog[open]{animation:up .22s ease-out}
     if (!usados.includes(filtro)) filtro="Todos";
     $("chips").innerHTML = state.dividas.length>1 ? usados.map(t=>`<button class="chip" data-f="${esc(t)}" aria-pressed="${t===filtro}">${esc(t)}</button>`).join("") : "";
 
-    $("divChips").innerHTML = state.dividas.length ? quemChips(state.dividas.map(d=>({d})), x=>restante(x.d)) : "";
     const totRest = state.dividas.filter(daQuem).reduce((s,d)=>s+restante(d),0);
     $("totalRest").textContent = state.dividas.length ? "Falta pagar "+fmt(totRest) : "";
     const dl = $("debtList");
@@ -852,7 +839,7 @@ dialog[open]{animation:up .22s ease-out}
           const fimTxt = d.fim ? new Date(Number(d.fim.slice(0,4)), Number(d.fim.slice(5))-1, 1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}) : "";
           return `<article class="debt">
           <div class="debt-top">
-            <div><div class="nm">${esc(d.nome)}</div><div class="tags">${whoTag(d)}<span class="tp fixa">${esc(d.tipo)} · todo mês</span></div></div>
+            <div><div class="nm">${esc(d.nome)}</div><div class="tags"><span class="tp fixa">${esc(d.tipo)} · todo mês</span></div></div>
             <div style="text-align:right"><div class="amt">${fmt(d.valorParcela)}</div><div class="meta" style="justify-content:flex-end">por mês</div></div>
           </div>
           <div class="debt-foot" style="margin-top:10px">
@@ -872,7 +859,7 @@ dialog[open]{animation:up .22s ease-out}
         const valorTxt = d.parcelas>1 ? `${d.parcelas}x de ${fmt(d.valorParcela)}` : "À vista";
         return `<article class="debt">
           <div class="debt-top">
-            <div><div class="nm">${esc(d.nome)}</div><div class="tags">${whoTag(d)}<span class="tp">${esc(d.tipo)}</span></div></div>
+            <div><div class="nm">${esc(d.nome)}</div><div class="tags"><span class="tp">${esc(d.tipo)}</span></div></div>
             <div style="text-align:right"><div class="amt">${fmt(d.valorParcela*d.parcelas)}</div><div class="meta" style="justify-content:flex-end">${valorTxt}</div></div>
           </div>
           <div class="prog" aria-hidden="true"><i style="width:${(pagas/d.parcelas*100).toFixed(1)}%"></i></div>
@@ -901,7 +888,7 @@ dialog[open]{animation:up .22s ease-out}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           </button>
           <div><div class="nm">${esc(x.d.nome)}</div>
-            <div class="meta">${whoTag(x.d)}<span>${esc(x.d.tipo)}</span>${parc}<span class="${isLate?"late-tag":""}">${isLate?"Venceu ":"Vence "}${dfmt(x.due)}</span></div></div>
+            <div class="meta"><span>${esc(x.d.tipo)}</span>${parc}<span class="${isLate?"late-tag":""}">${isLate?"Venceu ":"Vence "}${dfmt(x.due)}</span></div></div>
           ${isRec(x.d) ? `<button class="amt-btn" data-val="${x.d.id}" data-i="${x.i}" aria-label="Alterar valor deste mês de ${esc(x.d.nome)}">${fmt(x.v)}<small>✎</small></button>` : `<div class="amt">${fmt(x.v)}</div>`}
         </div>`;
   }
@@ -921,7 +908,6 @@ dialog[open]{animation:up .22s ease-out}
       if (ehMesAtual) selDay = t0.getDate();
       else { const ds=Object.keys(porDia).map(Number).sort((a,b)=>a-b); selDay = ds.length ? ds[0] : 1; }
     }
-    $("calChips").innerHTML = all.length ? quemChips(all, x=>x.v) : "";
     const tot = items.reduce((s,x)=>s+x.v,0), pg = items.filter(x=>x.paid).reduce((s,x)=>s+x.v,0);
     $("calMesTxt").textContent = items.length ? (items.length===1?"1 conta":items.length+" contas")+(quem==="Todos"?"":" de "+quem) : "Nenhuma conta"+(quem==="Todos"?"":" de "+quem);
     $("calMesTot").innerHTML = items.length ? `<b>${fmt(tot)}</b>${tot-pg>0.005?` · falta ${fmt(tot-pg)}`:" · ✓ tudo pago"}` : "";
@@ -934,7 +920,7 @@ dialog[open]{animation:up .22s ease-out}
       const due = new Date(y,m,d);
       const late = lst.some(x=>!x.paid && due<t0), ok = lst.length && lst.every(x=>x.paid);
       const cls = ["day", ehMesAtual && d===t0.getDate() ? "today":"", late?"late":"", ok?"ok":""].join(" ");
-      let dots = lst.slice(0,4).map(x=>`<i class="w-${respOf(x.d).toLowerCase()}"></i>`).join("");
+      let dots = lst.slice(0,4).map(x=>`<i class="w-geral"></i>`).join("");
       if (lst.length>4) dots += `<b>+${lst.length-4}</b>`;
       if (sal.length) dots += `<i class="sal"></i>`;
       const lbl = `${d} de ${mesNome}: ` + (lst.length ? `${lst.length===1?"1 conta":lst.length+" contas"}, ${fmt(v)}${late?", com atraso":ok?", tudo pago":""}` : "sem contas") + (sal.length?", com recebimento":"");
@@ -1201,7 +1187,6 @@ dialog[open]{animation:up .22s ease-out}
       return;
     }
     const f = e.target.closest("[data-f]"); if (f){ filtro=f.dataset.f; render(); return; }
-    const q = e.target.closest("[data-q]"); if (q){ quem=q.dataset.q; try{ localStorage.setItem("mc-quem", quem); }catch(_){} render(); return; }
     const dy = e.target.closest("[data-day]"); if (dy){ selDay=Number(dy.dataset.day); renderCal(); return; }
     const ad = e.target.closest("[data-addday]"); if (ad){ openDebt(null, `${ym(view.y,view.m)}-${String(ad.dataset.addday).padStart(2,"0")}`); return; }
     if (e.target.closest("[data-close]")) e.target.closest("dialog").close();
@@ -1224,7 +1209,6 @@ dialog[open]{animation:up .22s ease-out}
   $("iTipo").innerHTML = TIPOS.map(t=>`<option>${t}</option>`).join("");
   let editId = null;
   seg($("segForma"), updForm);
-  seg($("segResp"));
   $("iTipo").addEventListener("change", ()=>{ if ($("iTipo").value==="Conta fixa"){ segSet($("segForma"),"fixa"); updForm(); } });
   seg($("segModo"), updForm);
   ["iParc","iValor","iPagas"].forEach(id=>$(id).addEventListener("input", updCalc));
@@ -1253,7 +1237,6 @@ dialog[open]{animation:up .22s ease-out}
     $("errDebt").textContent = "";
     $("iNome").value = d?d.nome:"";
     $("iTipo").value = d?d.tipo:TIPOS[0];
-    segSet($("segResp"), d ? respOf(d) : (quem!=="Todos" ? quem : "Geral"));
     segSet($("segForma"), d ? (isRec(d) ? "fixa" : d.parcelas>1 ? "parcelado" : "vista") : "vista");
     segSet($("segModo"), "parcela");
     if (!d) segSet($("segModo"), "total");
@@ -1287,11 +1270,10 @@ dialog[open]{animation:up .22s ease-out}
     const valorParcela = parc && segVal($("segModo"))==="total" ? Math.round(v/n*100)/100 : v;
     let pagasN = parc ? Math.max(0, Math.min(n, parseInt($("iPagas").value,10)||0)) : null;
     const tipo = $("iTipo").value;
-    const resp = segVal($("segResp"));
     if (editId){
       const d = state.dividas.find(x=>x.id===editId);
       const eraFixa = isRec(d);
-      d.nome=nome; d.tipo=tipo; d.resp=resp; d.parcelas=n; d.valorParcela=valorParcela; d.recorrente=fixa;
+      d.nome=nome; d.tipo=tipo; d.parcelas=n; d.valorParcela=valorParcela; d.recorrente=fixa;
       const mudouData = d.primeiro!==venc; d.primeiro=venc;
       if (fixa){
         if (mudouData || !eraFixa){ d.pagas=[]; d.valores={}; }
@@ -1303,7 +1285,7 @@ dialog[open]{animation:up .22s ease-out}
       if (!parc && mudouData) d.pagas = d.pagas.filter(i=>i===0);
       toast("Alterações salvas");
     } else {
-      state.dividas.push({id:uid(), nome, tipo, resp, parcelas:n, valorParcela, primeiro:venc, recorrente:fixa,
+      state.dividas.push({id:uid(), nome, tipo, parcelas:n, valorParcela, primeiro:venc, recorrente:fixa,
         pagas: parc ? Array.from({length:pagasN},(_,i)=>i) : [], criado:Date.now()});
       toast("Dívida salva");
     }
