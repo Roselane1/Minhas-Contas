@@ -88,7 +88,7 @@ h1,h2,.num{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif}
 .mes-falta .ft b{color:var(--danger)}
 .mes-falta .ft.zero b{color:var(--ok)}
 
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+.tiles{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0 0}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
 .tile:hover{border-color:var(--brand)}
 .tile .t{font-size:.86rem;color:var(--ink-2);display:flex;align-items:center;gap:6px}
@@ -290,6 +290,11 @@ dialog[open]{animation:up .22s ease-out}
 #segResp button{display:flex;align-items:center;justify-content:center;gap:6px}
 #segResp button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
 
+/* Pagar em breve */
+.prox{margin-top:14px}
+.prox .sec-h h2{font-size:1.1rem}
+.fold-q{margin-top:14px}
+.fold-q .list{display:flex;flex-direction:column;gap:8px}
 /* Calendário */
 .calbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:12px 10px 10px}
 .cal-wk,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -365,46 +370,21 @@ dialog[open]{animation:up .22s ease-out}
     <div class="falta" id="heroFalta" hidden><span id="faltaLbl">Falta pagar no mês</span><b id="faltaMes">R$ 0,00</b></div>
   </div>
 
-  <div class="tiles">
+  <div class="tiles" hidden>
     <button class="tile" id="tileSal">
       <span class="t">Salários do mês</span>
       <span class="v" id="vSal">R$ 0,00</span>
       <span class="hint" id="salHint">Toque para alterar</span>
     </button>
-    <button class="tile cofre" id="tileCofre">
-      <span class="t">Cofre</span>
-      <span class="v" id="vCofre">R$ 0,00</span>
-      <span class="hint">Guardar ou retirar</span>
-    </button>
   </div>
 
   <div class="alert" id="alert" role="status"></div>
 
-  <details class="save" id="saveCard">
-    <summary class="save-sum">
-      <span class="t" id="sTit">Guardar no mês</span>
-      <span class="sum-r"><b id="sVal">R$ 0,00</b><small id="sMini"></small></span>
-      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-    </summary>
-    <div class="save-body">
-    <div class="save-top">
-      <span class="t">Percentual deste mês</span>
-      <div class="pct" role="group" aria-label="Percentual a guardar neste mês">
-        <button type="button" id="sMinus" aria-label="Diminuir">−</button>
-        <input id="sPct" type="number" min="0" max="80" step="1" inputmode="numeric" aria-label="Percentual">
-        <span>%</span>
-        <button type="button" id="sPlus" aria-label="Aumentar">+</button>
-      </div>
-    </div>
-    <p class="hint" id="sHint"></p>
-    <div class="prog" aria-hidden="true"><i id="sBar" style="width:0%"></i></div>
-    <p class="hint" id="sJa" style="margin-top:0"></p>
-    <div class="save-act">
-      <button type="button" class="ghost" id="sReset" hidden>Usar meta geral</button>
-      <button type="button" class="btn gold" id="sGuardar">Guardar no cofre</button>
-    </div>
-    </div>
-  </details>
+  <section class="prox" id="proxBox" hidden aria-labelledby="hProx">
+    <div class="sec-h"><h2 id="hProx">Pagar em breve</h2><small id="proxTot"></small></div>
+    <div class="list" id="proxList"></div>
+  </section>
+
 
   <details class="save fold" id="foldEnt" data-key="mc-ent-open">
     <summary class="save-sum">
@@ -425,10 +405,6 @@ dialog[open]{animation:up .22s ease-out}
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="save-body">
-      <div class="mes-falta" id="mesFalta" hidden>
-        <div class="pg"><span id="mfPgLbl">Já pago</span><b id="mfPg">R$ 0,00</b></div>
-        <div class="ft" id="mfFtBox"><span id="mfFtLbl">Falta pagar</span><b id="mfFt">R$ 0,00</b></div>
-      </div>
       <div class="list" id="mesList"></div>
     </div>
   </details>
@@ -473,40 +449,21 @@ dialog[open]{animation:up .22s ease-out}
     </div>
 
     <div class="card">
-      <div class="meta-row">
-        <h2 class="card-h">Meta geral de guardar</h2>
-        <label class="meta-in"><input id="iMeta" type="number" min="0" max="80" step="1" inputmode="numeric" aria-label="Percentual dos salários a guardar"> % dos salários</label>
-      </div>
-      <div class="kpis">
-        <div class="kpi gold"><span>Guardar por mês</span><b id="kMeta">R$ 0,00</b></div>
-        <div class="kpi"><span>Cofre hoje</span><b id="kHoje">R$ 0,00</b></div>
-        <div class="kpi gold"><span>Cofre em 12 meses</span><b id="k12">R$ 0,00</b></div>
-      </div>
-      <p class="g-text" id="metaText"></p>
-      <p class="g-text" style="font-size:.85rem">A meta geral vale para todos os meses. Para mudar só um mês, ajuste o percentual no cartão “Guardar” da aba Mês.</p>
-    </div>
-
-    <div class="card">
       <h2 class="card-h">Para onde vão os salários</h2>
       <p class="card-sub">Próximos 12 meses, a partir de <span id="gIni"></span>. O ponto em cima de cada barra mostra a situação do mês.</p>
       <div class="chart" id="chBars"></div>
       <div class="g-legend">
         <span><i style="background:var(--brand)"></i>Contas</span>
-        <span><i style="background:var(--gold)"></i>Guardar</span>
         <span><i style="background:var(--bar-free)"></i>Livre para o dia a dia</span>
       </div>
       <p class="g-text" id="gResumo"></p>
     </div>
 
-    <div class="card">
-      <h2 class="card-h">Cofre projetado</h2>
-      <p class="card-sub">Quanto o cofre terá se você guardar a meta todo mês.</p>
-      <div class="chart" id="chCofre"></div>
-    </div>
   </div>
 
   <p class="sync" id="sync">Carregando…</p>
   <div class="foot">
+    <button class="ghost" id="btnIcs">Lembretes no calendário</button>
     <button class="ghost" id="btnExport">Exportar backup</button>
     <button class="ghost" id="btnImport">Importar backup</button>
     <button class="ghost" id="btnTrocar">Trocar código</button>
@@ -593,27 +550,6 @@ dialog[open]{animation:up .22s ease-out}
   </form>
 </dialog>
 
-<!-- Cofre -->
-<dialog id="dCofre">
-  <form class="dlg" id="fCofre" novalidate>
-    <h2>Cofre</h2>
-    <p class="sub">Saldo atual: <b id="cofreSaldo">R$ 0,00</b></p>
-    <div class="field"><span class="lab">O que você quer fazer</span>
-      <div class="seg" id="segCofre">
-        <button type="button" data-v="in" aria-pressed="true">Guardar</button>
-        <button type="button" data-v="out" aria-pressed="false">Retirar</button>
-      </div>
-    </div>
-    <div class="field"><label for="iCofre">Valor</label><input id="iCofre" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
-    <div class="field"><label for="iCofreObs">Observação (opcional)</label><input id="iCofreObs" maxlength="50" placeholder="Ex.: sobra de outubro" autocomplete="off"></div>
-    <p class="err" id="errCofre"></p>
-    <div class="actions">
-      <button type="button" class="btn plain" data-close>Fechar</button>
-      <button type="submit" class="btn gold" id="btnCofre">Guardar no cofre</button>
-    </div>
-    <div class="hist" id="cofreHist" hidden><h3>Movimentações</h3><ul id="cofreUl"></ul></div>
-  </form>
-</dialog>
 
 <!-- Firebase (nuvem). Cole a configuração do seu projeto em firebase-config.js -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -644,7 +580,8 @@ dialog[open]{animation:up .22s ease-out}
     lista.forEach(x=>{ const v=valorDe(x); tot.Todos+=v; tot[respOf(x.d)]+=v; });
     return ["Todos",...RESP].map(r=>`<button class="chip" data-q="${r}" aria-pressed="${r===quem}">${r==="Todos"?"Todos":`<span class="who w-${r.toLowerCase()}">${r}</span>`}<span class="ca">${fmt(tot[r])}</span></button>`).join("");
   }
-  let selDay = null, calKey = "";
+  let selDay = null, calKey = "", quitOpen = false;
+  document.addEventListener("toggle", e=>{ if (e.target.id==="foldQuit") quitOpen = e.target.open; }, true);
   let dbRef = null;
 
   /* ---------- datas ---------- */
@@ -788,10 +725,22 @@ dialog[open]{animation:up .22s ease-out}
     el.innerHTML = rt.lista.length
       ? rt.lista.map(x=>`<button class="row ent" data-sal="1" style="${rt.est?"opacity:.7;border-style:dashed":""}"><div><div class="nm">${esc(x.nome)}</div><div class="meta"><span>${rt.est?"Previsto para":"Recebido em"} ${dfmtY(new Date(...x.data.split("-").map((n,i)=>i===1?n-1:Number(n))))}</span></div></div><div class="amt">${fmt(x.valor)}</div></button>`).join("")
       : `<div class="empty">Nenhum salário informado neste mês.<br><button class="btn primary" data-sal="1">Informar salários</button></div>`;
-    $("vCofre").textContent = fmt(state.cofre);
 
     const late = lateList();
     const al = $("alert");
+    // Pagar em breve: atrasadas + próximos 7 dias (só no mês atual)
+    { const t0=today0(), lim=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+7);
+      const ehHoje = view.y===t0.getFullYear() && view.m===t0.getMonth();
+      const prox=[];
+      if (ehHoje) for (const d of state.dividas) for (let i=0;i<Math.min(nParc(d),1200);i++){
+        const due=dueOf(d.primeiro,i); if (due>lim) break;
+        if (!d.pagas.includes(i)) prox.push({d,i,due,paid:false,v:valorDe(d,i)});
+      }
+      prox.sort((a,b)=>a.due-b.due);
+      $("proxBox").hidden = !ehHoje;
+      $("proxTot").textContent = prox.length ? fmt(prox.reduce((s,x)=>s+x.v,0)) : "";
+      $("proxList").innerHTML = prox.length ? prox.map(x=>rowHTML(x,t0)).join("") : `<div class="empty">Nada para pagar nos próximos 7 dias. ✓</div>`;
+      if (ehHoje){ al.classList.remove("on"); late.length = 0; } }
     if (late.length){
       const tot = late.reduce((s,x)=>s+x.v,0);
       al.textContent = (late.length===1?"1 parcela atrasada, ":late.length+" parcelas atrasadas, ")+"somando "+fmt(tot)+".";
@@ -804,11 +753,6 @@ dialog[open]{animation:up .22s ease-out}
       mr.className = atr ? "bad" : (items.length && pg===items.length) ? "ok" : ""; }
     const ml = $("mesList");
     const mItems = items.filter(x=>daQuem(x.d));
-    { const pg = mItems.filter(x=>x.paid).reduce((s,x)=>s+x.v,0), ft = mItems.filter(x=>!x.paid).reduce((s,x)=>s+x.v,0), de = quem==="Todos" ? "" : " · "+quem;
-      $("mesFalta").hidden = !mItems.length;
-      $("mfPgLbl").textContent = "Já pago"+de; $("mfPg").textContent = fmt(pg);
-      $("mfFtLbl").textContent = "Falta pagar"+de; $("mfFt").textContent = ft>0.005 ? fmt(ft) : "✓ nada";
-      $("mfFtBox").classList.toggle("zero", ft<=0.005); }
     if (!items.length){
       ml.innerHTML = `<div class="empty">Nenhuma conta vence neste mês.</div>`;
     } else {
@@ -829,7 +773,7 @@ dialog[open]{animation:up .22s ease-out}
       dl.innerHTML = `<div class="empty">Você ainda não cadastrou nenhuma dívida.<br><button class="btn primary" id="emptyAdd">Cadastrar a primeira</button></div>`;
       $("emptyAdd").onclick = () => openDebt();
     } else {
-      dl.innerHTML = lista.map(d=>{
+      const debtHTML = d=>{
         if (isRec(d)){
           const hoje = ym(new Date().getFullYear(), new Date().getMonth());
           const encerrada = d.fim && d.fim < hoje;
@@ -873,9 +817,13 @@ dialog[open]{animation:up .22s ease-out}
             <button class="ghost danger" data-del="${d.id}">Excluir</button>
           </div>
         </article>`;
-      }).join("") || `<div class="empty">Nenhuma dívida com esse filtro.</div>`;
+      };
+      const hojeK = ym(new Date().getFullYear(), new Date().getMonth());
+      const quitada = d => isRec(d) ? !!(d.fim && d.fim < hojeK) : d.pagas.length>=d.parcelas;
+      const ativas = lista.filter(d=>!quitada(d)), quit = lista.filter(quitada);
+      dl.innerHTML = (ativas.map(debtHTML).join("") || `<div class="empty">${quit.length?"Todas as dívidas deste filtro estão quitadas. ✓":"Nenhuma dívida com esse filtro."}</div>`)
+        + (quit.length ? `<details class="save fold-q" id="foldQuit"${quitOpen?" open":""}><summary class="save-sum"><span class="t">Quitadas</span><span class="sum-r"><b>${quit.length}</b><small>${quit.length===1?"dívida":"dívidas"}</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="save-body"><div class="list">${quit.map(debtHTML).join("")}</div></div></details>` : "");
     }
-    renderSave(renda, totalMes);
     renderGeral();
     renderCal();
   }
@@ -956,61 +904,15 @@ dialog[open]{animation:up .22s ease-out}
     if (pct>50) return {nome:"Regular", cor:"var(--gold)"};
     return {nome:"Estável", cor:"var(--ok)"};
   }
-  const pctDoMes = (y,m) => { const v = state.metaMes[ym(y,m)]; return typeof v==="number" ? v : state.metaPct; };
-  const guardadoNoMes = (y,m) => state.cofreMov.filter(x=>{ if (x.v<=0) return false; if (x.mes) return x.mes===ym(y,m); const d=new Date(x.t); return d.getFullYear()===y && d.getMonth()===m; }).reduce((s,x)=>s+x.v,0);
-  function renderSave(renda, contas){
-    const k=ym(view.y,view.m), pm=pctDoMes(view.y,view.m), proprio = typeof state.metaMes[k]==="number";
-    const alvo = renda*pm/100, sobra = Math.max(0, renda-contas), ja = guardadoNoMes(view.y,view.m);
-    $("sTit").textContent = "Guardar em "+nomeMes(view.y,view.m);
-    $("sVal").textContent = fmt(alvo);
-    const ip=$("sPct"); if (document.activeElement!==ip) ip.value = pm;
-    const h=$("sHint");
-    if (!renda){ h.textContent="Informe os salários do mês para calcular."; h.classList.remove("warn"); }
-    else if (alvo>sobra+0.005){ h.textContent=`Passa do que sobra depois das contas (${fmt(sobra)}).`; h.classList.add("warn"); }
-    else { h.textContent = proprio ? `${pm}% só neste mês. A meta geral é ${state.metaPct}%.` : `${pm}% dos salários, pela meta geral.`; h.classList.remove("warn"); }
-    $("sReset").hidden = !proprio;
-    $("sReset").textContent = `Usar meta geral (${state.metaPct}%)`;
-    $("sBar").style.width = (alvo>0?Math.min(100,ja/alvo*100):0)+"%";
-    const mini=$("sMini"), cumprida = alvo>0 && ja>=alvo-0.005;
-    mini.textContent = cumprida ? "✓ guardado" : ja>0 ? `${pm}% · faltam ${fmt(alvo-ja)}` : `${pm}% dos salários`;
-    mini.classList.toggle("ok", cumprida);
-    $("sJa").textContent = ja>0 ? (ja>=alvo-0.005 && alvo>0 ? `Meta do mês cumprida: ${fmt(ja)} guardados.` : `Já guardado neste mês: ${fmt(ja)} de ${fmt(alvo)}.`) : "Nada guardado neste mês ainda.";
-  }
-  function setPctMes(v){
-    const k=ym(view.y,view.m);
-    v = Math.max(0, Math.min(80, Math.round(v)));
-    if (v===state.metaPct) delete state.metaMes[k]; else state.metaMes[k]=v;
-    persist(); render();
-  }
-  try { if (localStorage.getItem("mc-save-open")==="1") $("saveCard").open = true; } catch(_){}
-  document.querySelectorAll(".fold").forEach(d=>{
-    try { d.open = localStorage.getItem(d.dataset.key)==="1"; } catch(_){}
-    d.addEventListener("toggle", ()=>{ try { localStorage.setItem(d.dataset.key, d.open?"1":"0"); } catch(_){} });
-  });
-  $("saveCard").addEventListener("toggle", ()=>{ try { localStorage.setItem("mc-save-open", $("saveCard").open?"1":"0"); } catch(_){} });
-  $("sMinus").onclick = ()=>setPctMes(pctDoMes(view.y,view.m)-1);
-  $("sPlus").onclick = ()=>setPctMes(pctDoMes(view.y,view.m)+1);
-  $("sPct").addEventListener("change", e=>{ const v=Number(e.target.value); if (e.target.value!=="" && isFinite(v)) setPctMes(v); else e.target.value=pctDoMes(view.y,view.m); });
-  $("sReset").onclick = ()=>{ delete state.metaMes[ym(view.y,view.m)]; persist(); render(); toast("Voltou para a meta geral"); };
-  $("sGuardar").onclick = ()=>{
-    const r = rendaTotal(view.y,view.m).total, falta = Math.max(0, r*pctDoMes(view.y,view.m)/100 - guardadoNoMes(view.y,view.m));
-    $("tileCofre").click();
-    cofreMes = ym(view.y,view.m);
-    $("iCofre").value = moneyIn(Math.round(falta*100)/100);
-    $("iCofreObs").value = "Guardar de "+nomeMes(view.y,view.m);
-  };
   function projecao(){
     const out=[];
-    let y=view.y, m=view.m, cofre=state.cofre;
+    let y=view.y, m=view.m;
     for (let k=0;k<12;k++){
       const renda = rendaTotal(y,m).total;
       const contas = installmentsIn(y,m).reduce((s,x)=>s+x.v,0);
-      const pm = pctDoMes(y,m), alvo = renda*pm/100;
-      const guardar = Math.min(alvo, Math.max(0, renda-contas));
-      const livre = Math.max(0, renda-contas-guardar);
+      const livre = Math.max(0, renda-contas);
       const pct = renda>0 ? contas/renda*100 : (contas>0?100:0);
-      cofre += guardar;
-      out.push({y,m,renda,contas,alvo,pm,guardar,livre,pct,cofre,cheia: guardar>=alvo-0.005, st:statusOf(pct,renda)});
+      out.push({y,m,renda,contas,livre,pct,st:statusOf(pct,renda)});
       m++; if (m>11){m=0;y++;}
     }
     return out;
@@ -1039,24 +941,11 @@ dialog[open]{animation:up .22s ease-out}
     if (!c.renda) t = "Informe os salários do mês para calcular a situação.";
     else {
       t = `As contas de ${nomeMes(c.y,c.m)} somam <b>${fmt(c.contas)}</b>, ou <b>${Math.round(c.pct)}%</b> dos salários (${fmt(c.renda)}). `;
-      if (c.contas>c.renda) t += `As contas passam dos salários em <b>${fmt(c.contas-c.renda)}</b>, então não dá para guardar nada.`;
-      else if (c.cheia) t += `Guardando ${c.pm}% (<b>${fmt(c.guardar)}</b>), sobram <b>${fmt(c.livre)}</b> para o dia a dia.`;
-      else t += `Dá para guardar só <b>${fmt(c.guardar)}</b> dos ${fmt(c.alvo)} da meta, e não sobra nada para o dia a dia.`;
+      if (c.contas>c.renda) t += `As contas passam dos salários em <b>${fmt(c.contas-c.renda)}</b>.`;
+      else t += `Sobram <b>${fmt(c.livre)}</b> para o dia a dia.`;
     }
     $("gText").innerHTML = t;
 
-    const im = $("iMeta");
-    if (document.activeElement!==im) im.value = state.metaPct;
-    $("kMeta").textContent = fmt(c.alvo);
-    $("kHoje").textContent = fmt(state.cofre);
-    $("k12").textContent = fmt(P[11].cofre);
-    const cheias = P.filter(x=>x.cheia && x.renda>0).length;
-    const totalG = P.reduce((s,x)=>s+x.guardar,0);
-    const esp = P.filter(x=>x.pm!==state.metaPct).length;
-    let mt = `Com a meta geral de ${state.metaPct}%${esp?` e ${esp===1?"1 mês com percentual próprio":esp+" meses com percentual próprio"}`:""}, você junta <b>${fmt(totalG)}</b> em 12 meses (contando ${nomeMes(c.y,c.m)}).`;
-    if (cheias<12) mt += ` Em ${12-cheias===1?"1 mês":(12-cheias)+" meses"} as contas não deixam guardar a meta inteira, então o cálculo guarda só o que sobra.`;
-    else mt += " Todos os meses comportam a meta inteira.";
-    $("metaText").innerHTML = mt;
 
     // barras
     const W=Math.round(Math.max(300, $("chBars").clientWidth || 520)),H=232,top=26,bot=30,ph=H-top-bot, slot=(W-16)/12, bw=Math.max(10,Math.min(32,slot-8));
@@ -1065,13 +954,12 @@ dialog[open]{animation:up .22s ease-out}
     let s = `<line x1="8" x2="${W-8}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
     P.forEach((x,i)=>{
       const bx = 8+i*slot+(slot-bw)/2, cx = bx+bw/2;
-      const hc=sc(x.contas), hg=sc(x.guardar), hl=sc(x.livre);
+      const hc=sc(x.contas), hg=0, hl=sc(x.livre);
       const over = x.contas>x.renda;
-      const tip = `${nomeMes(x.y,x.m)} ${x.y}: salários ${fmt(x.renda)}, contas ${fmt(x.contas)}, guardar ${fmt(x.guardar)}, livre ${fmt(x.livre)}. ${x.st.nome}.`;
+      const tip = `${nomeMes(x.y,x.m)} ${x.y}: salários ${fmt(x.renda)}, contas ${fmt(x.contas)}, livre ${fmt(x.livre)}. ${x.st.nome}.`;
       s += `<g><title>${tip}</title>
         <rect x="${bx}" y="${top}" width="${bw}" height="${ph}" fill="transparent"/>
         <rect x="${bx}" y="${base-hl-hg-hc}" width="${bw}" height="${hl}" fill="var(--bar-free)" rx="3"/>
-        <rect x="${bx}" y="${base-hg-hc}" width="${bw}" height="${hg}" fill="var(--gold)"/>
         <rect x="${bx}" y="${base-hc}" width="${bw}" height="${hc}" fill="${over?"var(--danger)":"var(--brand)"}"/>
         <circle cx="${cx}" cy="${top-12}" r="6" fill="${x.st.cor}"/>
         <text x="${cx}" y="${base+16}" text-anchor="middle" class="${i===0?"strong":""}">${abrev(x.y,x.m)}</text>
@@ -1089,21 +977,6 @@ dialog[open]{animation:up .22s ease-out}
     if (pior.renda && pior.pct!==melhor.pct) r += ` O mês mais pesado é ${nomeMes(pior.y,pior.m)} (${Math.round(pior.pct)}%) e o mais leve é ${nomeMes(melhor.y,melhor.m)} (${Math.round(melhor.pct)}%), conforme as parcelas vão terminando.`;
     $("gResumo").innerHTML = r;
 
-    // cofre
-    const CW=Math.round(Math.max(300, $("chCofre").clientWidth || 520)),CH=180,ct=22,cb=26,cl=14,cr=14, cph=CH-ct-cb;
-    const vals=[state.cofre, ...P.map(x=>x.cofre)];
-    const cmax = Math.max(1,...vals)*1.12;
-    const px = i => cl + i*(CW-cl-cr)/12, py = v => ct+cph-(v/cmax*cph);
-    const pts = vals.map((v,i)=>`${px(i).toFixed(1)},${py(v).toFixed(1)}`);
-    let cs = `<path d="M${px(0)},${ct+cph} L${pts.join(" L")} L${px(12)},${ct+cph} Z" fill="var(--gold-soft)"/>
-      <polyline points="${pts.join(" ")}" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round"/>
-      <line x1="${cl}" x2="${CW-cr}" y1="${ct+cph}" y2="${ct+cph}" stroke="var(--line)"/>`;
-    vals.forEach((v,i)=>{ cs += `<circle cx="${px(i)}" cy="${py(v)}" r="${i===0||i===12?5:3}" fill="var(--gold)"><title>${i===0?"Hoje":nomeMes(P[i-1].y,P[i-1].m)+" "+P[i-1].y}: ${fmt(v)}</title></circle>`; });
-    cs += `<text x="${px(0)}" y="${py(vals[0])-10}" class="strong">${fmt(vals[0])}</text>`;
-    cs += `<text x="${px(12)}" y="${py(vals[12])-10}" text-anchor="end" class="strong">${fmt(vals[12])}</text>`;
-    cs += `<text x="${px(0)}" y="${CH-6}">hoje</text>`;
-    [3,6,9,12].forEach(i=>{ const x=P[i-1]; cs += `<text x="${px(i)}" y="${CH-6}" text-anchor="${i===12?"end":"middle"}">${abrev(x.y,x.m)}/${String(x.y).slice(2)}</text>`; });
-    $("chCofre").innerHTML = `<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Cofre projetado em 12 meses">${cs}</svg>`;
   }
 
   function setTab(t){
@@ -1129,13 +1002,6 @@ dialog[open]{animation:up .22s ease-out}
   $("tabDiv").onclick = ()=>setTab("div");
   $("tabCal").onclick = ()=>setTab("cal");
   $("tabGeral").onclick = ()=>setTab("geral");
-  $("iMeta").addEventListener("input", e=>{
-    const v = Number(e.target.value);
-    if (!isFinite(v) || e.target.value==="") return;
-    state.metaPct = Math.max(0, Math.min(80, Math.round(v)));
-    persist(); renderGeral();
-  });
-  $("iMeta").addEventListener("blur", ()=>{ $("iMeta").value = state.metaPct; });
 
   /* ---------- toast ---------- */
   let toastT;
@@ -1209,13 +1075,16 @@ dialog[open]{animation:up .22s ease-out}
   $("iTipo").innerHTML = TIPOS.map(t=>`<option>${t}</option>`).join("");
   let editId = null;
   seg($("segForma"), updForm);
-  $("iTipo").addEventListener("change", ()=>{ if ($("iTipo").value==="Conta fixa"){ segSet($("segForma"),"fixa"); updForm(); } });
+  $("iTipo").addEventListener("change", ()=>{ const t=$("iTipo").value; if (t==="Conta fixa" || (t==="Cartão de crédito" && !editId)){ segSet($("segForma"),"fixa"); } updForm(); });
   seg($("segModo"), updForm);
   ["iParc","iValor","iPagas"].forEach(id=>$(id).addEventListener("input", updCalc));
   function updForm(){
     const forma = segVal($("segForma")), parc = forma==="parcelado", fixa = forma==="fixa";
     $("boxParc").hidden = !parc; $("boxModo").hidden = !parc; $("boxPagas").hidden = !parc;
     $("fixaHint").hidden = !fixa;
+    $("fixaHint").textContent = $("iTipo").value==="Cartão de crédito"
+      ? "Fatura do cartão: cadastre uma vez só e ela aparece todo mês. Quando a fatura fechar, toque no valor na lista do mês e coloque o valor daquele mês."
+      : "Repete sozinha todo mês, sem precisar cadastrar de novo. Se o valor mudar em algum mês (luz, água), toque no valor na lista do mês para ajustar.";
     $("lValor").textContent = fixa ? "Valor mensal" : !parc ? "Valor" : (segVal($("segModo"))==="total" ? "Valor total" : "Valor de cada parcela");
     $("lVenc").textContent = parc ? "Vencimento da 1ª parcela" : fixa ? "Primeiro vencimento" : "Vencimento";
     updCalc();
@@ -1294,12 +1163,14 @@ dialog[open]{animation:up .22s ease-out}
 
   /* ---------- salário ---------- */
   let draft = [], salKey = "";
+  const chave = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
   function sumSal(){
     const t = draft.reduce((s,f)=>{ const v=parseMoney(f.valor); return s+(v>0?v:0); },0);
     $("salTotal").textContent = fmt(t);
   }
   function drawFontes(){
-    $("nomesSal").innerHTML = [...new Set(state.receb.map(r=>r.nome))].map(n=>`<option value="${esc(n)}">`).join("");
+    const vistos = {}; state.receb.slice().sort(porData).forEach(r=>{ vistos[chave(r.nome)] = r.nome; });
+    $("nomesSal").innerHTML = Object.values(vistos).sort((a,b)=>a.localeCompare(b,"pt-BR")).map(n=>`<option value="${esc(n)}">`).join("");
     $("fontes").innerHTML = draft.map((f,k)=>`<div class="fonte">
       <div class="field f-nome"><label for="fn${k}">Nome</label><input id="fn${k}" data-n="${k}" value="${esc(f.nome)}" maxlength="30" autocomplete="off" list="nomesSal"></div>
       <button type="button" class="rm" data-rm="${k}" aria-label="Remover ${esc(f.nome)}">×</button>
@@ -1338,14 +1209,15 @@ dialog[open]{animation:up .22s ease-out}
   $("fSal").addEventListener("submit", e=>{
     e.preventDefault();
     const err = m => $("errSal").textContent = m;
-    const novos=[];
+    const novos=[], canon={};
+    state.receb.filter(r=>r.data.slice(0,7)!==salKey).sort(porData).forEach(r=>{ canon[chave(r.nome)] = r.nome; });
     for (const f of draft){
       if (f.valor.trim()==="") continue;
       if (!f.nome.trim()) return err("Dê um nome para cada recebimento.");
       const v = parseMoney(f.valor);
       if (!(v>0)) return err(`Valor inválido em “${f.nome.trim()}”. Use o formato 2.500,00.`);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(f.data||"")) return err(`Escolha a data de recebimento de “${f.nome.trim()}”.`);
-      novos.push({id:f.id, nome:f.nome.trim(), valor:Math.round(v*100)/100, data:f.data});
+      novos.push({id:f.id, nome:canon[chave(f.nome)] || f.nome.trim().replace(/\s+/g," "), valor:Math.round(v*100)/100, data:f.data});
     }
     state.receb = state.receb.filter(r=>r.data.slice(0,7)!==salKey).concat(novos);
     state.salario = rendaTotal(view.y,view.m).total;
@@ -1355,30 +1227,28 @@ dialog[open]{animation:up .22s ease-out}
     toast("Salários salvos");
   });
 
-  /* ---------- cofre ---------- */
-  seg($("segCofre"), v=>{ $("btnCofre").textContent = v==="in"?"Guardar no cofre":"Retirar do cofre"; });
-  function renderCofreHist(){
-    $("cofreSaldo").textContent = fmt(state.cofre);
-    const h=$("cofreHist"); const mov=state.cofreMov.slice(-30).reverse();
-    h.hidden = !mov.length;
-    $("cofreUl").innerHTML = mov.map(m=>`<li><span>${new Date(m.t).toLocaleDateString("pt-BR")}${m.obs?" · "+esc(m.obs):""}</span><span class="${m.v>0?"in":"out"}">${m.v>0?"+":"−"} ${fmt(Math.abs(m.v))}</span></li>`).join("");
-  }
-  let cofreMes = null;
-  $("tileCofre").onclick = ()=>{ cofreMes = null; segSet($("segCofre"),"in"); $("btnCofre").textContent="Guardar no cofre"; $("iCofre").value=""; $("iCofreObs").value=""; $("errCofre").textContent=""; renderCofreHist(); $("dCofre").showModal(); };
-  $("fCofre").addEventListener("submit", e=>{
-    e.preventDefault();
-    const v = parseMoney($("iCofre").value);
-    if (!(v>0)) { $("errCofre").textContent="Informe um valor maior que zero."; return; }
-    const tipo = segVal($("segCofre"));
-    if (tipo==="out" && v>state.cofre+0.001){ $("errCofre").textContent="O cofre tem só "+fmt(state.cofre)+"."; return; }
-    const delta = tipo==="in" ? v : -v;
-    state.cofre = Math.round((state.cofre+delta)*100)/100;
-    state.cofreMov.push({t:Date.now(), v:delta, obs:$("iCofreObs").value.trim(), mes: (delta>0 && cofreMes) ? cofreMes : ym(new Date().getFullYear(), new Date().getMonth())});
-    if (state.cofreMov.length>200) state.cofreMov = state.cofreMov.slice(-200);
-    persist(); render(); renderCofreHist();
-    $("iCofre").value=""; $("iCofreObs").value=""; $("errCofre").textContent="";
-    toast(tipo==="in" ? "Guardado no cofre" : "Retirado do cofre");
-  });
+  /* ---------- lembretes (.ics para o calendário do celular) ---------- */
+  $("btnIcs").onclick = ()=>{
+    const t0=today0(), ev=[];
+    let y=t0.getFullYear(), m=t0.getMonth();
+    for (let k=0;k<12;k++){ installmentsIn(y,m).forEach(x=>{ if(!x.paid && x.due>=t0) ev.push(x); }); m++; if(m>11){m=0;y++;} }
+    if (!ev.length){ toast("Nenhuma conta a vencer nos próximos 12 meses"); return; }
+    const pad=n=>String(n).padStart(2,"0"), dt=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+    const fx=t=>String(t).replace(/[\\;,]/g,c=>"\\"+c).replace(/\n/g," ");
+    const agora=new Date(), stamp=`${dt(agora)}T${pad(agora.getHours())}${pad(agora.getMinutes())}00`;
+    const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Minhas contas//PT-BR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Minhas contas"];
+    ev.forEach(x=>{ const fim=new Date(x.due.getFullYear(),x.due.getMonth(),x.due.getDate()+1);
+      L.push("BEGIN:VEVENT",`UID:${x.d.id}-${x.i}@minhas-contas`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${dt(x.due)}`,`DTEND;VALUE=DATE:${dt(fim)}`,
+        `SUMMARY:${fx("Vence: "+x.d.nome+" ("+fmt(x.v)+")")}`,`DESCRIPTION:${fx("Conta do app Minhas contas. Depois de pagar, marque como paga no app.")}`,
+        "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${fx("Amanhã vence "+x.d.nome)}`,"TRIGGER:-PT15H","END:VALARM","END:VEVENT"); });
+    L.push("END:VCALENDAR");
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar"}));
+    a.download="lembretes-minhas-contas.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    toast(`${ev.length} lembretes gerados. Abra o arquivo para pôr no calendário`);
+  };
 
   /* ---------- backup ---------- */
   $("btnExport").onclick = ()=>{
@@ -1620,7 +1490,6 @@ dialog[open]{animation:up .22s ease-out}
         state = normalize(JSON.parse(novo));
         if (!conferirVersao()) return;
         writeLocal(); render();
-        if ($("dCofre").open) renderCofreHist();
       }, ()=>{});
     });
   }
